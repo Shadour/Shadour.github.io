@@ -17,7 +17,7 @@
   const UPLOAD_DIR = 'assets/uploads';
   const DEFAULT_REPO = { owner: 'Shadour', repo: 'Shadour.github.io' };
   const MD_HINT = 'Formatting: **bold**, *italic*, [link text](https://…), "- " for lists, "## " for headings. Leave a blank line between paragraphs.';
-  const ACCENTS = ['#6d4aff', '#2563eb', '#0891b2', '#0d9488', '#16a34a', '#ca8a04', '#ea580c', '#dc2626', '#db2777', '#9333ea'];
+  const ACCENTS = ['#ff4f1f', '#6d4aff', '#2563eb', '#0891b2', '#0d9488', '#16a34a', '#ca8a04', '#ea580c', '#dc2626', '#db2777', '#9333ea'];
 
   /* ================================================================ DOM */
   const $ = (sel, root) => (root || document).querySelector(sel);

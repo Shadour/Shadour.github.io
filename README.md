@@ -1,11 +1,25 @@
-# Portfolio with a built-in admin panel
+# Portfolio
 
-A portfolio website for GitHub Pages that you manage from your browser. You can add, edit, remove, hide, feature and reorder projects, skills, experience, testimonials and social links without touching code.
+An editorial-style portfolio website for GitHub Pages: warm paper tones, big serif headlines, a light/dark theme and one accent color.
 
 - **Live site:** `https://shadour.github.io/`
-- **Admin panel:** `https://shadour.github.io/admin.html`
+- **Admin panel (optional):** `https://shadour.github.io/admin.html`
 
 No build step, no frameworks, no server. All content lives in one file: [`data/portfolio.json`](data/portfolio.json).
+
+## The easy way: just ask Claude
+
+Describe the change in plain words, for example:
+
+- "Add a project called X, link https://…, tags React and Firebase"
+- "Remove the Bazaar Store project" / "Hide Pulse Weather"
+- "Change my role to Frontend Engineer and my email to …"
+- "Make the accent color green" / "Use the dark theme by default"
+- "Move Experience above Skills"
+
+Claude edits the files and pushes them, and the site updates about a minute later.
+
+You can also manage everything yourself in the browser with the admin panel, described below.
 
 ---
 
@@ -27,7 +41,7 @@ No build step, no frameworks, no server. All content lives in one file: [`data/p
 | **Experience** | Work / education timeline with dates and "currently here" |
 | **Testimonials** | Quotes with name, role and photo (section is off until you turn it on) |
 | **Contact & social** | Public email, contact form endpoint, social links (GitHub, LinkedIn, X, Telegram, Instagram, YouTube…) |
-| **Appearance** | Brand color, default dark / light theme, section order, names & visibility, SEO title & description, footer |
+| **Appearance** | Accent color, default light / dark theme, section order, names & visibility, SEO title & description, footer |
 | **Publish & backup** | GitHub connection, publish with a change note, change history, download / import backup, reload from GitHub, discard unpublished changes |
 
 ### First-time setup: connect GitHub (2 minutes)
@@ -54,7 +68,7 @@ GitHub Pages can't send email by itself. For messages to reach your inbox, creat
 
 ## Hosting on GitHub Pages
 
-In the repository: **Settings → Pages → Build and deployment → Deploy from a branch**, then choose the branch that has these files (e.g. `main`) and the `/ (root)` folder. In the admin's GitHub connection, use the same branch.
+In the repository: **Settings → Pages → Build and deployment → Deploy from a branch**, then choose the branch that has these files (currently `claude/busy-faraday-d0x0u8`) and the `/ (root)` folder. In the admin's GitHub connection, use the same branch.
 
 ## Running locally
 

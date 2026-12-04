@@ -7,8 +7,8 @@
     "sample": true
   },
   "settings": {
-    "accent": "#6d4aff",
-    "defaultTheme": "dark",
+    "accent": "#ff4f1f",
+    "defaultTheme": "light",
     "projectsPerPage": 6,
     "showSkillLevels": true,
     "formEndpoint": "",

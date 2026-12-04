@@ -1,5 +1,5 @@
 /*
- * Public portfolio renderer.
+ * Public portfolio renderer (editorial design).
  * Reads data/portfolio.json (or the admin draft when opened with ?preview)
  * and renders every section. No build step, no dependencies.
  */
@@ -68,6 +68,25 @@
 
   /* ------------------------------------------------------------ Helpers */
   const visible = function (list) { return list.filter(function (x) { return x && x.visible !== false; }); };
+  const pad = function (n) { return String(n).padStart(2, '0'); };
+
+  // Italicise the last word of a heading ("Selected <em>work</em>").
+  function emLast(text) {
+    const t = esc(String(text || '').trim());
+    const i = t.lastIndexOf(' ');
+    return i < 0 ? '<em>' + t + '</em>' : t.slice(0, i + 1) + '<em>' + t.slice(i + 1) + '</em>';
+  }
+  // Italicise the first word ("<em>Software</em> Developer").
+  function emFirst(text) {
+    const t = esc(String(text || '').trim());
+    const i = t.indexOf(' ');
+    return i < 0 ? '<em>' + t + '</em>' : '<em>' + t.slice(0, i) + '</em>' + t.slice(i);
+  }
+
+  function year(v) {
+    const m = String(v || '').match(/^(\d{4})/);
+    return m ? m[1] : '';
+  }
 
   function hasContent(id) {
     const p = data.profile;
@@ -93,31 +112,38 @@
     return 'href="' + esc(href) + '"' + (external ? ' target="_blank" rel="noopener"' : '');
   }
 
-  function socialsHTML(cls) {
+  function socialList() {
     return data.socials.map(function (s) {
-      if (!s.url.trim()) return '';
+      if (!s.url.trim()) return null;
       const pl = PF.PLATFORMS[s.platform] || PF.PLATFORMS.other;
       let url = s.url.trim();
       if (s.platform === 'email' && !/^mailto:/i.test(url)) url = 'mailto:' + url;
       const href = safeUrl(url);
-      if (!href) return '';
-      const label = s.label || pl.label;
-      const ext = /^https?:/i.test(href);
-      return '<a class="' + (cls || 'social') + '" href="' + esc(href) + '"' + (ext ? ' target="_blank" rel="noopener me"' : '') +
-        ' aria-label="' + esc(label) + '" title="' + esc(label) + '">' + icon(pl.icon) + '</a>';
+      if (!href) return null;
+      return { href: href, label: s.label || pl.label, icon: pl.icon, ext: /^https?:/i.test(href) };
+    }).filter(Boolean);
+  }
+
+  function textLinks(cls) {
+    return socialList().map(function (s) {
+      return '<a class="' + cls + '" href="' + esc(s.href) + '"' + (s.ext ? ' target="_blank" rel="noopener me"' : '') + '>' +
+        esc(s.label) + icon('arrow-up-right') + '</a>';
     }).join('');
   }
 
-  function coverHTML(p) {
+  function coverHTML(p, n) {
     if (p.image && safeUrl(p.image)) {
       return '<img src="' + esc(safeUrl(p.image)) + '" alt="" loading="lazy" decoding="async">';
     }
-    return '<div class="cover-gen" style="' + PF.coverVars(p.title) + '" aria-hidden="true"><span>' + esc(PF.initials(p.title) || '•') + '</span></div>';
+    return '<div class="gen" style="' + PF.coverVars(p.title) + '" aria-hidden="true">' +
+      '<span class="gen-fig">Fig. ' + pad(n || 1) + '</span>' +
+      '<span class="gen-title">' + esc(p.title || 'Untitled') + '</span>' +
+    '</div>';
   }
 
-  function statusPill(status) {
+  function statusBadge(status) {
     if (!status || status === 'completed') return '';
-    return '<span class="pill pill-status pill-' + esc(status) + '">' + esc(PF.STATUSES[status] || status) + '</span>';
+    return '<span class="badge badge-' + esc(status) + '">' + esc(PF.STATUSES[status] || status) + '</span>';
   }
 
   function dateRange(e) {
@@ -126,64 +152,85 @@
     return [s, end].filter(Boolean).join(' — ');
   }
 
-  /* ------------------------------------------------------------ Sections */
-  function navHTML(secs) {
+  /* ------------------------------------------------------------ Header */
+  function headerHTML(secs) {
     const p = data.profile;
     return '<a class="skip-link" href="#main">Skip to content</a>' +
-      '<header class="nav" id="nav"><div class="container nav-inner">' +
-        '<a class="brand" href="#home" aria-label="' + esc(p.name || 'Home') + '">' +
-          '<span class="brand-mark">' + esc(PF.initials(p.name) || '•') + '</span>' +
-          '<span class="brand-name">' + esc(p.name) + '</span>' +
-        '</a>' +
-        '<nav class="nav-links" id="nav-links" aria-label="Primary">' +
-          secs.map(function (s) { return '<a href="#' + s.id + '" data-nav="' + s.id + '">' + esc(s.label) + '</a>'; }).join('') +
-          (p.resume && linkAttrs(p.resume) ? '<a class="btn btn-sm btn-primary nav-cta" ' + linkAttrs(p.resume) + '>' + icon('file-text') + 'Résumé</a>' : '') +
+      '<header class="hd" id="nav"><div class="wrap hd-in">' +
+        '<a class="logo" href="#home" aria-label="' + esc(p.name || 'Home') + ' — home">' + esc(p.name || 'Portfolio') + '<span class="logo-dot">.</span></a>' +
+        '<nav class="hd-nav" id="nav-links" aria-label="Primary">' +
+          secs.map(function (s, i) {
+            return '<a href="#' + s.id + '" data-nav="' + s.id + '"><span class="num">' + pad(i + 1) + '</span>' + esc(s.label) + '</a>';
+          }).join('') +
+          (p.resume && linkAttrs(p.resume) ? '<a class="hd-cv" ' + linkAttrs(p.resume) + '><span class="num">CV</span>Résumé</a>' : '') +
         '</nav>' +
-        '<div class="nav-actions">' +
-          '<button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle light / dark theme">' + icon('sun', 'i-sun') + icon('moon', 'i-moon') + '</button>' +
-          '<button class="icon-btn nav-menu-btn" id="menu-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav-links">' + icon('menu', 'i-menu') + icon('x', 'i-close') + '</button>' +
+        '<div class="hd-actions">' +
+          '<button class="round-btn" id="theme-toggle" type="button" aria-label="Switch light / dark theme">' + icon('moon', 'i-moon') + icon('sun', 'i-sun') + '</button>' +
+          '<button class="menu-btn" id="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-links"><span class="m-open">Menu</span><span class="m-close">Close</span></button>' +
         '</div>' +
       '</div></header>';
+  }
+
+  /* ------------------------------------------------------------ Hero */
+  function tickerHTML() {
+    let words = [];
+    data.skills.forEach(function (c) { c.items.forEach(function (i) { if (i.name) words.push(i.name); }); });
+    if (!words.length) visible(data.projects).forEach(function (p) { p.tags.forEach(function (t) { if (words.indexOf(t) < 0) words.push(t); }); });
+    if (!words.length) return '';
+    while (words.length < 12) words = words.concat(words);
+    const run = words.map(function (w) { return '<span>' + esc(w) + '</span><b aria-hidden="true">✦</b>'; }).join('');
+    return '<div class="ticker" aria-hidden="true"><div class="ticker-track">' + run + run + '</div></div>';
+  }
+
+  function longestWord(text) {
+    return Math.max(4, ...String(text).split(/\s+/).map(function (w) { return w.length; }));
   }
 
   function heroHTML(secs) {
     const p = data.profile;
     const ids = secs.map(function (s) { return s.id; });
-    const socials = socialsHTML('social');
+    const name = p.name || 'Hello';
+    const links = textLinks('tlink');
     return '<section class="hero" id="home">' +
-      '<div class="hero-bg" aria-hidden="true"><div class="hero-glow"></div><div class="hero-grid"></div></div>' +
-      '<div class="container hero-inner">' +
-        '<div class="hero-copy">' +
-          (p.available ? '<span class="badge-available"><span class="dot"></span>' + esc(p.availabilityText || 'Available for work') + '</span>' : '') +
-          '<h1 class="hero-title">' + (p.name ? 'Hi, I’m <span class="grad">' + esc(p.name) + '</span>' : 'Hello there') + '</h1>' +
-          (p.role ? '<p class="hero-role">' + esc(p.role) + '</p>' : '') +
-          (p.tagline ? '<p class="hero-tagline">' + esc(p.tagline) + '</p>' : '') +
-          '<div class="hero-cta">' +
-            (ids.indexOf('projects') >= 0 ? '<a class="btn btn-primary" href="#projects">View my work' + icon('arrow-right') + '</a>' : '') +
-            (ids.indexOf('contact') >= 0 ? '<a class="btn btn-ghost" href="#contact">Get in touch</a>' : '') +
-          '</div>' +
-          (socials ? '<div class="hero-socials">' + socials + '</div>' : '') +
+      '<div class="wrap">' +
+        '<div class="hero-meta">' +
+          '<span>Portfolio — ' + new Date().getFullYear() + '</span>' +
+          (p.location ? '<span class="hide-sm">Based in ' + esc(p.location) + '</span>' : '') +
+          (p.available ? '<span class="avail"><i></i>' + esc(p.availabilityText || 'Available for work') + '</span>' : '<span></span>') +
         '</div>' +
-        '<div class="hero-visual">' +
-          '<div class="avatar-wrap">' +
-            '<div class="avatar-ring" aria-hidden="true"></div>' +
-            (p.avatar && safeUrl(p.avatar)
-              ? '<img class="avatar" src="' + esc(safeUrl(p.avatar)) + '" alt="' + esc(p.name) + '" width="360" height="360">'
-              : '<div class="avatar avatar-fallback" aria-hidden="true">' + esc(PF.initials(p.name) || '•') + '</div>') +
-            (p.location ? '<span class="float-chip chip-a">' + icon('map-pin') + esc(p.location) + '</span>' : '') +
-            (p.role ? '<span class="float-chip chip-b">' + icon('code') + esc(p.role) + '</span>' : '') +
+        '<div class="hero-grid">' +
+          '<h1 class="hero-name' + (name.length > 11 ? ' is-long' : '') + '" style="--lw:' + longestWord(name) + '">' + esc(name) + '</h1>' +
+          '<div class="hero-left">' +
+            (p.role ? '<p class="hero-role">' + emFirst(p.role) + '</p>' : '') +
+            (p.tagline ? '<p class="hero-tagline">' + esc(p.tagline) + '</p>' : '') +
+            '<div class="hero-cta">' +
+              (ids.indexOf('projects') >= 0 ? '<a class="btn btn-ink" href="#projects">See my work' + icon('arrow-right') + '</a>' : '') +
+              (ids.indexOf('contact') >= 0 ? '<a class="btn btn-line" href="#contact">Get in touch</a>' : '') +
+            '</div>' +
+            (links ? '<div class="hero-links">' + links + '</div>' : '') +
           '</div>' +
+          '<figure class="portrait">' +
+            '<div class="portrait-frame">' +
+              (p.avatar && safeUrl(p.avatar)
+                ? '<img src="' + esc(safeUrl(p.avatar)) + '" alt="' + esc(p.name) + '" width="480" height="600">'
+                : '<div class="portrait-fallback" aria-hidden="true">' + esc(PF.initials(p.name) || '✦') + '</div>') +
+            '</div>' +
+            '<figcaption><span>Fig. 00</span><span>' + esc([p.name, p.location].filter(Boolean).join(', ')) + '</span></figcaption>' +
+          '</figure>' +
         '</div>' +
       '</div>' +
-      (secs.length ? '<a class="scroll-cue" href="#' + secs[0].id + '" aria-label="Scroll down"><span></span></a>' : '') +
+      tickerHTML() +
     '</section>';
   }
 
+  /* ------------------------------------------------------------ Sections */
   function sectionHead(s, n) {
-    return '<header class="section-head reveal">' +
-      '<span class="kicker">' + String(n).padStart(2, '0') + ' / ' + esc(s.label) + '</span>' +
-      '<h2>' + esc(s.title || s.label) + '</h2>' +
-      (s.subtitle ? '<p>' + esc(s.subtitle) + '</p>' : '') +
+    return '<header class="sec-hd reveal">' +
+      '<div class="sec-tag"><span class="n">(' + pad(n) + ')</span><span>' + esc(s.label) + '</span></div>' +
+      '<div class="sec-hd-main">' +
+        '<h2 class="sec-title">' + emLast(s.title || s.label) + '</h2>' +
+        (s.subtitle ? '<p class="sec-sub">' + esc(s.subtitle) + '</p>' : '') +
+      '</div>' +
     '</header>';
   }
 
@@ -192,17 +239,18 @@
     const stats = p.stats.filter(function (s) { return s.value || s.label; });
     const facts = [
       p.location ? '<li>' + icon('map-pin') + '<span>' + esc(p.location) + '</span></li>' : '',
-      p.email ? '<li>' + icon('mail') + '<a href="mailto:' + esc(p.email) + '">' + esc(p.email) + '</a></li>' : '',
-      p.resume && linkAttrs(p.resume) ? '<li>' + icon('file-text') + '<a ' + linkAttrs(p.resume) + '>Download my résumé</a></li>' : ''
+      p.email ? '<li>' + icon('mail') + '<a class="lc" href="mailto:' + esc(p.email) + '">' + esc(p.email) + '</a></li>' : '',
+      p.resume && linkAttrs(p.resume) ? '<li>' + icon('file-text') + '<a ' + linkAttrs(p.resume) + '>Download résumé</a></li>' : '',
+      p.available ? '<li><i class="dot"></i><span>' + esc(p.availabilityText || 'Available for work') + '</span></li>' : ''
     ].join('');
-    return '<div class="about-grid' + (stats.length ? '' : ' no-stats') + '">' +
-      '<div class="about-bio reveal">' +
-        '<div class="prose">' + md(p.bio) + '</div>' +
-        (facts ? '<ul class="facts">' + facts + '</ul>' : '') +
+    return '<div class="g12">' +
+      '<aside class="c-l3 reveal">' + (facts ? '<ul class="facts">' + facts + '</ul>' : '') + '</aside>' +
+      '<div class="c-r9">' +
+        '<div class="prose prose-lg reveal">' + md(p.bio) + '</div>' +
+        (stats.length ? '<dl class="stats">' + stats.map(function (s, i) {
+          return '<div class="reveal" style="--d:' + i + '"><dt>' + esc(s.label) + '</dt><dd>' + esc(s.value) + '</dd></div>';
+        }).join('') + '</dl>' : '') +
       '</div>' +
-      (stats.length ? '<div class="stats">' + stats.map(function (s, i) {
-        return '<div class="stat reveal" style="--d:' + i + '"><span class="stat-value">' + esc(s.value) + '</span><span class="stat-label">' + esc(s.label) + '</span></div>';
-      }).join('') + '</div>' : '') +
     '</div>';
   }
 
@@ -219,41 +267,43 @@
     list.forEach(function (p) { if (p.category) counts[p.category] = (counts[p.category] || 0) + 1; });
     const cats = Object.keys(counts);
     if (ui.filter !== 'all' && !counts[ui.filter]) ui.filter = 'all';
-    const chips = cats.length > 1
-      ? '<div class="chips" role="group" aria-label="Filter projects by category">' +
-          '<button type="button" class="chip" data-filter="all" aria-pressed="' + (ui.filter === 'all') + '">All <span>' + list.length + '</span></button>' +
+    const tabs = cats.length > 1
+      ? '<div class="tabs" role="group" aria-label="Filter projects by category">' +
+          '<button type="button" class="tab" data-filter="all" aria-pressed="' + (ui.filter === 'all') + '">All<sup>' + list.length + '</sup></button>' +
           cats.map(function (c) {
-            return '<button type="button" class="chip" data-filter="' + esc(c) + '" aria-pressed="' + (ui.filter === c) + '">' + esc(c) + ' <span>' + counts[c] + '</span></button>';
+            return '<button type="button" class="tab" data-filter="' + esc(c) + '" aria-pressed="' + (ui.filter === c) + '">' + esc(c) + '<sup>' + counts[c] + '</sup></button>';
           }).join('') +
         '</div>'
       : '<div></div>';
     const search = list.length > 4
-      ? '<label class="search">' + icon('search') + '<input type="search" id="project-search" placeholder="Search projects or tech…" aria-label="Search projects" value="' + esc(ui.query) + '"></label>'
+      ? '<label class="find">' + icon('search') + '<input type="search" id="project-search" placeholder="Search work or tech" aria-label="Search projects" value="' + esc(ui.query) + '"></label>'
       : '';
-    return '<div class="projects-toolbar reveal">' + chips + search + '</div>' +
-      '<div class="projects-grid" id="projects-grid" aria-live="polite"></div>' +
-      '<div class="projects-more" id="projects-more"></div>';
+    return '<div class="work-bar reveal">' + tabs + search + '</div>' +
+      '<div class="work-grid" id="projects-grid" aria-live="polite"></div>' +
+      '<div class="work-more" id="projects-more"></div>';
   }
 
+  let featureCount = 0;
   function cardHTML(p, i) {
-    const tags = p.tags.slice(0, 4);
+    const n = i + 1;
     const live = p.liveUrl && linkAttrs(p.liveUrl);
     const repo = p.repoUrl && linkAttrs(p.repoUrl);
-    return '<article class="card project-card" style="--i:' + (i % 12) + '">' +
-      '<a class="card-link" href="#project/' + encodeURIComponent(p.id) + '" aria-label="View details: ' + esc(p.title) + '"></a>' +
-      '<div class="card-cover">' + coverHTML(p) +
-        '<div class="card-badges">' + (p.featured ? '<span class="pill pill-accent">' + icon('star') + 'Featured</span>' : '') + statusPill(p.status) + '</div>' +
+    let cls = 'work';
+    if (p.featured) { cls += ' is-feature' + (featureCount % 2 ? ' flip' : ''); featureCount++; }
+    return '<article class="' + cls + '" style="--i:' + (i % 10) + '">' +
+      '<a class="work-link" href="#project/' + encodeURIComponent(p.id) + '" aria-label="View project: ' + esc(p.title) + '"></a>' +
+      '<div class="work-media">' + coverHTML(p, n) +
+        '<div class="work-badges">' + (p.featured ? '<span class="badge badge-feature">Featured</span>' : '') + statusBadge(p.status) + '</div>' +
       '</div>' +
-      '<div class="card-body">' +
-        '<div class="card-meta">' + (p.category ? '<span>' + esc(p.category) + '</span>' : '') + (p.date ? '<span>' + esc(PF.formatMonth(p.date)) + '</span>' : '') + '</div>' +
-        '<h3 class="card-title">' + esc(p.title || 'Untitled project') + '</h3>' +
-        (p.summary ? '<p class="card-text">' + esc(p.summary) + '</p>' : '') +
-        (tags.length ? '<ul class="tags">' + tags.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + (p.tags.length > 4 ? '<li class="tag-more">+' + (p.tags.length - 4) + '</li>' : '') + '</ul>' : '') +
-        '<div class="card-actions">' +
-          (live ? '<a class="link-btn" ' + live + '>' + icon('external-link') + 'Live</a>' : '') +
-          (repo ? '<a class="link-btn" ' + repo + '>' + icon('github') + 'Code</a>' : '') +
-          '<span class="card-more">Details' + icon('arrow-right') + '</span>' +
-        '</div>' +
+      '<div class="work-info">' +
+        '<div class="work-top"><span>' + pad(n) + '</span>' + (p.category ? '<span>' + esc(p.category) + '</span>' : '') + (p.date ? '<span>' + esc(year(p.date)) + '</span>' : '') + '</div>' +
+        '<h3 class="work-title">' + esc(p.title || 'Untitled project') + icon('arrow-up-right') + '</h3>' +
+        (p.summary ? '<p class="work-sum">' + esc(p.summary) + '</p>' : '') +
+        (p.tags.length ? '<p class="work-tags">' + p.tags.map(esc).join(' <span>/</span> ') + '</p>' : '') +
+        ((live || repo) ? '<div class="work-links">' +
+          (live ? '<a class="tlink" ' + live + '>Live site' + icon('arrow-up-right') + '</a>' : '') +
+          (repo ? '<a class="tlink" ' + repo + '>Source code' + icon('arrow-up-right') + '</a>' : '') +
+        '</div>' : '') +
       '</div>' +
     '</article>';
   }
@@ -275,57 +325,56 @@
     if (!ui.shown) ui.shown = per;
     const items = filteredProjects();
     const shown = items.slice(0, ui.shown);
+    featureCount = 0;
     grid.innerHTML = shown.length
       ? shown.map(cardHTML).join('')
-      : '<div class="empty">' + icon('search') + '<p>No projects match “' + esc(ui.query) + '”.</p></div>';
+      : '<div class="empty"><p>Nothing matches “' + esc(ui.query) + '”.</p></div>';
     more.innerHTML = items.length > ui.shown
-      ? '<button type="button" class="btn btn-ghost" id="show-more">Show more <span class="muted">(' + (items.length - ui.shown) + ')</span></button>'
+      ? '<button type="button" class="btn btn-line" id="show-more">Show more work <span class="muted">(' + (items.length - ui.shown) + ')</span></button>'
       : '';
   }
 
   function skillsHTML() {
     const showLevels = data.settings.showSkillLevels;
-    return '<div class="skills-grid">' + data.skills.filter(function (c) { return c.items.some(function (i) { return i.name; }); }).map(function (c, n) {
+    return '<div class="skills">' + data.skills.filter(function (c) { return c.items.some(function (i) { return i.name; }); }).map(function (c, n) {
       const items = c.items.filter(function (i) { return i.name; });
-      const bars = showLevels ? items.filter(function (i) { return i.level > 0; }) : [];
-      const chips = showLevels ? items.filter(function (i) { return !(i.level > 0); }) : items;
-      return '<div class="card skill-card reveal" style="--d:' + n + '">' +
-        '<h3>' + esc(c.category || 'Skills') + '</h3>' +
-        (bars.length ? '<ul class="skill-bars">' + bars.map(function (i) {
-          return '<li><div class="skill-row"><span>' + esc(i.name) + '</span><span class="skill-pct">' + i.level + '%</span></div>' +
-            '<div class="bar" role="progressbar" aria-label="' + esc(i.name) + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + i.level + '"><span style="--w:' + i.level + '%"></span></div></li>';
+      const rows = showLevels ? items.filter(function (i) { return i.level > 0; }) : [];
+      const tags = showLevels ? items.filter(function (i) { return !(i.level > 0); }) : items;
+      return '<div class="skill-col reveal" style="--d:' + n + '">' +
+        '<h3><span class="n">' + pad(n + 1) + '</span>' + esc(c.category || 'Skills') + '</h3>' +
+        (rows.length ? '<ul class="skill-list">' + rows.map(function (i) {
+          return '<li><span>' + esc(i.name) + '</span><span class="lvl">' + i.level + '</span>' +
+            '<i style="--w:' + i.level + '%" role="presentation"></i></li>';
         }).join('') + '</ul>' : '') +
-        (chips.length ? '<ul class="skill-chips">' + chips.map(function (i) { return '<li>' + esc(i.name) + '</li>'; }).join('') + '</ul>' : '') +
+        (tags.length ? '<ul class="skill-tags">' + tags.map(function (i) { return '<li>' + esc(i.name) + '</li>'; }).join('') + '</ul>' : '') +
       '</div>';
     }).join('') + '</div>';
   }
 
   function experienceHTML() {
-    return '<ol class="timeline">' + visible(data.experience).map(function (e) {
+    return '<ol class="xp">' + visible(data.experience).map(function (e) {
       const org = e.org ? (e.orgUrl && linkAttrs(e.orgUrl) ? '<a ' + linkAttrs(e.orgUrl) + '>' + esc(e.org) + '</a>' : esc(e.org)) : '';
-      const meta = [org, e.location ? esc(e.location) : ''].filter(Boolean).join(' <span aria-hidden="true">·</span> ');
-      const icn = e.type === 'education' ? 'award' : (e.type === 'work' ? 'briefcase' : 'star');
-      return '<li class="tl-item reveal">' +
-        '<span class="tl-dot">' + icon(icn) + '</span>' +
-        '<div class="card tl-card">' +
-          '<div class="tl-head">' +
-            '<div><h3>' + esc(e.title) + '</h3>' + (meta ? '<p class="tl-org">' + meta + '</p>' : '') + '</div>' +
-            (dateRange(e) ? '<span class="tl-date">' + icon('calendar') + esc(dateRange(e)) + '</span>' : '') +
-          '</div>' +
-          (e.description ? '<div class="prose prose-sm">' + md(e.description) + '</div>' : '') +
+      const meta = [org, e.location ? esc(e.location) : ''].filter(Boolean).join(' · ');
+      const type = e.type === 'education' ? 'Education' : (e.type === 'work' ? 'Work' : 'Other');
+      return '<li class="xp-row reveal">' +
+        '<span class="xp-when">' + esc(dateRange(e)) + '</span>' +
+        '<div class="xp-main">' +
+          '<h3>' + esc(e.title) + '</h3>' +
+          (meta ? '<p class="xp-org">' + meta + '</p>' : '') +
+          (e.description ? '<div class="prose">' + md(e.description) + '</div>' : '') +
         '</div>' +
+        '<span class="xp-type">' + type + '</span>' +
       '</li>';
     }).join('') + '</ol>';
   }
 
   function testimonialsHTML() {
-    return '<div class="testimonials">' + visible(data.testimonials).filter(function (t) { return t.quote; }).map(function (t, i) {
-      return '<figure class="card quote reveal" style="--d:' + i + '">' +
-        '<span class="quote-mark" aria-hidden="true">“</span>' +
+    return '<div class="quotes">' + visible(data.testimonials).filter(function (t) { return t.quote; }).map(function (t, i) {
+      return '<figure class="q reveal" style="--d:' + i + '">' +
         '<blockquote>' + esc(t.quote) + '</blockquote>' +
         '<figcaption>' +
-          (t.avatar && safeUrl(t.avatar) ? '<img src="' + esc(safeUrl(t.avatar)) + '" alt="" loading="lazy">' : '<span class="q-avatar">' + esc(PF.initials(t.name) || '•') + '</span>') +
-          '<span><strong>' + esc(t.name) + '</strong>' + (t.role ? '<small>' + esc(t.role) + '</small>' : '') + '</span>' +
+          (t.avatar && safeUrl(t.avatar) ? '<img src="' + esc(safeUrl(t.avatar)) + '" alt="" loading="lazy">' : '<span class="q-av">' + esc(PF.initials(t.name) || '✦') + '</span>') +
+          '<span><strong>' + esc(t.name) + '</strong>' + (t.role ? ' — ' + esc(t.role) : '') + '</span>' +
         '</figcaption>' +
       '</figure>';
     }).join('') + '</div>';
@@ -334,27 +383,27 @@
   function contactHTML() {
     const p = data.profile;
     const endpoint = safeUrl(data.settings.formEndpoint);
-    const socials = socialsHTML('social social-lg');
+    const socials = socialList().filter(function (s) { return !/^mailto:/i.test(s.href) || s.href.slice(7) !== p.email; });
     const showForm = !!(endpoint || p.email);
-    return '<div class="contact-grid' + (showForm ? '' : ' no-form') + '">' +
-      '<div class="contact-info reveal">' +
+    return '<div class="contact' + (showForm ? '' : ' no-form') + '">' +
+      '<div class="contact-main reveal">' +
         (p.email
-          ? '<a class="contact-email" href="mailto:' + esc(p.email) + '">' + icon('mail') + '<span>' + esc(p.email) + '</span></a>' +
-            '<button type="button" class="btn btn-ghost btn-sm" data-copy="' + esc(p.email) + '">' + icon('copy') + '<span>Copy email</span></button>'
+          ? '<a class="mail-big" href="mailto:' + esc(p.email) + '"><span>' + esc(p.email) + '</span>' + icon('arrow-up-right') + '</a>' +
+            '<button type="button" class="copy" data-copy="' + esc(p.email) + '">' + icon('copy') + '<span>Copy email</span></button>'
           : '') +
-        (p.location ? '<p class="contact-loc">' + icon('map-pin') + esc(p.location) + '</p>' : '') +
-        (socials ? '<div class="contact-socials">' + socials + '</div>' : '') +
+        (socials.length ? '<ul class="contact-links">' + socials.map(function (s) {
+          return '<li><a href="' + esc(s.href) + '"' + (s.ext ? ' target="_blank" rel="noopener me"' : '') + '><span>' + icon(s.icon) + esc(s.label) + '</span>' + icon('arrow-up-right') + '</a></li>';
+        }).join('') + '</ul>' : '') +
       '</div>' +
       (showForm
-        ? '<form class="card contact-form reveal" id="contact-form" novalidate>' +
-            '<div class="form-row">' +
-              '<label><span>Name</span><input name="name" required autocomplete="name" placeholder="Your name"></label>' +
-              '<label><span>Email</span><input type="email" name="email" required autocomplete="email" placeholder="you@example.com"></label>' +
-            '</div>' +
-            '<label><span>Message</span><textarea name="message" rows="5" required placeholder="Tell me about your project…"></textarea></label>' +
+        ? '<form class="form reveal" id="contact-form" novalidate>' +
+            '<p class="form-title">Or send a message</p>' +
+            '<label><span>Your name</span><input name="name" required autocomplete="name"></label>' +
+            '<label><span>Your email</span><input type="email" name="email" required autocomplete="email"></label>' +
+            '<label><span>Message</span><textarea name="message" rows="4" required></textarea></label>' +
             '<input type="text" name="_gotcha" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">' +
-            '<button class="btn btn-primary" type="submit">' + icon('send') + '<span>Send message</span></button>' +
-            '<p class="form-status" role="status" aria-live="polite">' + (endpoint ? '' : 'This opens your email app with the message ready to send.') + '</p>' +
+            '<button class="btn btn-ink" type="submit"><span>Send message</span>' + icon('arrow-right') + '</button>' +
+            '<p class="form-status" role="status" aria-live="polite">' + (endpoint ? '' : 'Opens your email app with the message ready to send.') + '</p>' +
           '</form>'
         : '') +
     '</div>';
@@ -371,10 +420,14 @@
 
   function footerHTML() {
     const p = data.profile;
-    return '<footer class="footer"><div class="container footer-inner">' +
-      '<p>© ' + new Date().getFullYear() + ' ' + esc(p.name) + (data.meta.footerText ? ' · ' + esc(data.meta.footerText) : '') + '</p>' +
-      '<div class="footer-socials">' + socialsHTML('social social-sm') + '</div>' +
-      '<a class="back-top" href="#home">Back to top' + icon('arrow-up') + '</a>' +
+    const name = p.name || 'Portfolio';
+    return '<footer class="ft"><div class="wrap">' +
+      '<div class="ft-row">' +
+        '<span>© ' + new Date().getFullYear() + ' ' + esc(p.name) + '</span>' +
+        (data.meta.footerText ? '<span class="hide-sm">' + esc(data.meta.footerText) + '</span>' : '') +
+        '<a href="#home" class="back-top">Back to top' + icon('arrow-up') + '</a>' +
+      '</div>' +
+      '<div class="ft-word" aria-hidden="true" style="--len:' + Math.max(4, name.length) + '">' + esc(name) + '<span>.</span></div>' +
     '</div></footer>';
   }
 
@@ -399,16 +452,16 @@
     setMeta();
 
     const secs = activeSections();
-    let html = navHTML(secs) + '<main id="main">' + heroHTML(secs);
+    let html = headerHTML(secs) + '<main id="main">' + heroHTML(secs);
     secs.forEach(function (s, i) {
-      html += '<section class="section section-' + s.id + '" id="' + s.id + '"><div class="container">' +
+      html += '<section class="sec sec-' + s.id + '" id="' + s.id + '"><div class="wrap">' +
         sectionHead(s, i + 1) + SECTION_RENDERERS[s.id](s) + '</div></section>';
     });
     html += '</main>' + footerHTML();
     if (PREVIEW) {
       html += '<div class="preview-bar" role="status">' + icon('eye') +
-        '<span><strong>Preview</strong> — showing your unpublished draft. Updates live as you edit.</span>' +
-        '<a href="./">Exit preview</a></div>';
+        '<span><strong>Preview</strong> — your unpublished draft, updating live.</span>' +
+        '<a href="./">Exit</a></div>';
     }
 
     app.innerHTML = html;
@@ -431,12 +484,11 @@
         entries.forEach(function (en) {
           if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
         });
-      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.06 });
       els.forEach(function (el) { io.observe(el); });
       observers.push(io);
     }
 
-    // Scroll spy for the nav.
     if ('IntersectionObserver' in window) {
       const links = app.querySelectorAll('[data-nav]');
       const spy = new IntersectionObserver(function (entries) {
@@ -481,7 +533,7 @@
         document.body.classList.toggle('menu-open', open);
         return;
       }
-      if (t.closest('.nav-links')) closeMenu();
+      if (t.closest('.hd-nav')) closeMenu();
 
       if (t.hasAttribute('data-filter')) {
         ui.filter = t.getAttribute('data-filter');
@@ -588,7 +640,7 @@
     }
   }
 
-  /* ------------------------------------------------------------ Project modal */
+  /* ------------------------------------------------------------ Project sheet */
   function openFromHash() {
     const m = location.hash.match(/^#project\/(.+)$/);
     if (m) openProject(decodeURIComponent(m[1]));
@@ -597,41 +649,46 @@
 
   function openProject(id) {
     if (!data) return;
-    const p = data.projects.find(function (x) { return x.id === id && x.visible !== false; });
-    if (!p) return;
+    const list = projectList();
+    const idx = list.findIndex(function (x) { return x.id === id; });
+    if (idx < 0) return;
+    const p = list[idx];
+    const n = idx + 1;
     const live = p.liveUrl && linkAttrs(p.liveUrl);
     const repo = p.repoUrl && linkAttrs(p.repoUrl);
     const facts = [
       p.role ? ['Role', esc(p.role)] : null,
       p.date ? ['Date', esc(PF.formatMonth(p.date))] : null,
       p.category ? ['Category', esc(p.category)] : null,
-      ['Status', esc(PF.STATUSES[p.status] || p.status)]
+      ['Status', esc(PF.STATUSES[p.status] || p.status)],
+      p.tags.length ? ['Stack', p.tags.map(esc).join(', ')] : null
     ].filter(Boolean);
     const gallery = p.gallery.map(safeUrl).filter(Boolean);
+    const next = list[(idx + 1) % list.length];
 
     dialog.innerHTML =
-      '<div class="modal">' +
-        '<button type="button" class="icon-btn modal-close" data-close aria-label="Close">' + icon('x') + '</button>' +
-        '<div class="modal-cover">' + coverHTML(p) + '</div>' +
-        '<div class="modal-body">' +
-          '<div class="card-badges static">' + (p.featured ? '<span class="pill pill-accent">' + icon('star') + 'Featured</span>' : '') + statusPill(p.status) + '</div>' +
+      '<div class="sheet">' +
+        '<div class="sheet-bar"><span>Project ' + pad(n) + ' / ' + pad(list.length) + '</span>' +
+          '<button type="button" class="sheet-close" data-close>Close' + icon('x') + '</button></div>' +
+        '<div class="sheet-media">' + coverHTML(p, n) + '</div>' +
+        '<div class="sheet-body">' +
           '<h2 id="modal-title">' + esc(p.title) + '</h2>' +
-          (p.summary ? '<p class="modal-lead">' + esc(p.summary) + '</p>' : '') +
-          '<dl class="modal-facts">' + facts.map(function (f) { return '<div><dt>' + f[0] + '</dt><dd>' + f[1] + '</dd></div>'; }).join('') + '</dl>' +
+          (p.summary ? '<p class="sheet-lead">' + esc(p.summary) + '</p>' : '') +
+          ((live || repo) ? '<div class="sheet-actions">' +
+            (live ? '<a class="btn btn-ink" ' + live + '>Visit live site' + icon('arrow-up-right') + '</a>' : '') +
+            (repo ? '<a class="btn btn-line" ' + repo + '>Source code' + icon('github') + '</a>' : '') +
+          '</div>' : '') +
+          '<dl class="sheet-facts">' + facts.map(function (f) { return '<div><dt>' + f[0] + '</dt><dd>' + f[1] + '</dd></div>'; }).join('') + '</dl>' +
           (p.description ? '<div class="prose">' + md(p.description) + '</div>' : '') +
-          (gallery.length ? '<div class="modal-gallery">' + gallery.map(function (g) {
+          (gallery.length ? '<div class="sheet-gallery">' + gallery.map(function (g) {
             return '<a href="' + esc(g) + '" target="_blank" rel="noopener"><img src="' + esc(g) + '" alt="Screenshot of ' + esc(p.title) + '" loading="lazy"></a>';
           }).join('') + '</div>' : '') +
-          (p.tags.length ? '<ul class="tags">' + p.tags.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : '') +
-          ((live || repo) ? '<div class="modal-actions">' +
-            (live ? '<a class="btn btn-primary" ' + live + '>' + icon('external-link') + 'Live demo</a>' : '') +
-            (repo ? '<a class="btn btn-ghost" ' + repo + '>' + icon('github') + 'Source code</a>' : '') +
-          '</div>' : '') +
+          (next && next !== p ? '<a class="sheet-next" href="#project/' + encodeURIComponent(next.id) + '"><span>Next project</span><strong>' + esc(next.title) + '</strong>' + icon('arrow-right') + '</a>' : '') +
         '</div>' +
       '</div>';
     if (!dialog.open) dialog.showModal();
     dialog.scrollTop = 0;
-    const close = dialog.querySelector('.modal-close');
+    const close = dialog.querySelector('.sheet-close');
     if (close) close.focus();
   }
 

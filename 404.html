@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,26 +9,32 @@
   <script>
     (function () {
       try {
-        var t = localStorage.getItem('pf:theme') || localStorage.getItem('pf:theme-default') || 'dark';
-        if (t === 'system') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        var t = localStorage.getItem('pf:theme') || localStorage.getItem('pf:theme-default') || 'light';
+        if (t === 'system') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         document.documentElement.setAttribute('data-theme', t);
       } catch (e) {}
     })();
   </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:opsz,wght@9..40,400;9..40,500&family=JetBrains+Mono:wght@400&display=swap">
   <link rel="stylesheet" href="/assets/css/style.css">
   <style>
-    .nf { min-height: 100vh; display: grid; place-items: center; text-align: center; padding: 24px; position: relative; overflow: hidden; }
-    .nf h1 { font-size: clamp(96px, 20vw, 180px); line-height: 1; letter-spacing: -.05em; }
-    .nf p { color: var(--muted); font-size: 18px; margin: 12px 0 28px; }
+    .nf { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; justify-content: space-between; padding: 28px 0; }
+    .nf-top { display: flex; justify-content: space-between; color: var(--muted); padding-bottom: 16px; border-bottom: 1px solid var(--rule); }
+    .nf h1 { font-size: clamp(140px, 34vw, 460px); line-height: .8; letter-spacing: -.06em; margin-left: -.04em; }
+    .nf h1 em { color: var(--accent-text); }
+    .nf-bottom { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; padding-top: 24px; border-top: 1px solid var(--rule); }
+    .nf p { font-family: var(--serif); font-size: clamp(28px, 3.6vw, 48px); line-height: 1.05; max-width: 16ch; }
   </style>
 </head>
 <body>
-  <main class="nf">
-    <div class="hero-bg" aria-hidden="true"><div class="hero-glow"></div><div class="hero-grid"></div></div>
-    <div style="position:relative">
-      <h1 class="grad">404</h1>
+  <main class="nf wrap">
+    <div class="nf-top hero-meta"><span>Error</span><span>Page not found</span></div>
+    <h1>4<em>0</em>4</h1>
+    <div class="nf-bottom">
       <p>This page doesn’t exist — it may have moved.</p>
-      <a class="btn btn-primary" href="/">Back to the homepage</a>
+      <a class="btn btn-ink" href="/">Back to the homepage</a>
     </div>
   </main>
 </body>
