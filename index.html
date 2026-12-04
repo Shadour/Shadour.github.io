@@ -1,45 +1,246 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Shadour — Portfolio</title>
-  <meta name="description" content="Portfolio of Shadour: projects, skills, experience and contact details.">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Shadour — Portfolio">
-  <meta property="og:description" content="Projects, skills, experience and contact details.">
-  <meta name="theme-color" content="#f3f0e8">
+  <title>Shadour</title>
+  <meta name="description" content="Shadour's personal page.">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-  <script>
-    /* Apply the saved theme before first paint to avoid a flash. */
-    (function () {
-      try {
-        var t = localStorage.getItem('pf:theme') || localStorage.getItem('pf:theme-default') || 'light';
-        if (t === 'system') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-        document.documentElement.setAttribute('data-theme', t);
-      } catch (e) {}
-    })();
-  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=JetBrains+Mono:wght@400;500&display=swap">
-  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+  <style>
+    :root {
+      --text: #111;
+      --muted: #6b6b6b;
+      --line: #111;
+      --soft-line: #ddd;
+      --bg: #fafaf7;
+      --card: #fff;
+      --accent: #e8430f;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --text: #f2f2ee;
+        --muted: #9a9a95;
+        --line: #f2f2ee;
+        --soft-line: #2e2e2c;
+        --bg: #121211;
+        --card: #1b1b1a;
+        --accent: #ff5a24;
+      }
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Archivo", -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      font-size: 18px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    ::selection { background: var(--accent); color: #fff; }
+
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+
+    /* ---- Top bar ---- */
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 22px 0;
+      font-size: 14px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+    .top > span { white-space: nowrap; }
+    .top nav { display: flex; gap: 24px; }
+    .top nav a { text-decoration: none; }
+    .top nav a:hover { color: var(--accent); }
+    .dot {
+      display: inline-block;
+      width: 9px; height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      margin-right: 8px;
+    }
+
+    /* ---- Big name ---- */
+    .hero { padding: 56px 0 28px; border-bottom: 3px solid var(--line); }
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(64px, 17vw, 210px);
+      font-weight: 900;
+      font-stretch: 112%;
+      line-height: .85;
+      letter-spacing: -.035em;
+      text-transform: uppercase;
+    }
+    .hero h1 span { color: var(--accent); }
+    .tagline {
+      margin: 28px 0 0;
+      font-size: clamp(20px, 2.6vw, 28px);
+      font-weight: 500;
+      line-height: 1.3;
+      max-width: 30ch;
+    }
+    .tagline:empty { display: none; }
+
+    /* ---- Sections: label left, content right ---- */
+    section {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 24px;
+      padding: 48px 0;
+      border-bottom: 1px solid var(--soft-line);
+    }
+    section h2 {
+      margin: 4px 0 0;
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+    }
+    section h2 .num { color: var(--accent); margin-right: 10px; }
+    .about p { margin: 0 0 14px; font-size: 22px; line-height: 1.5; max-width: 34ch; }
+
+    /* ---- Project cards ---- */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .card {
+      display: block;
+      height: 100%;
+      padding: 24px;
+      background: var(--card);
+      border: 1px solid var(--soft-line);
+      text-decoration: none;
+      transition: border-color .2s, transform .2s;
+    }
+    a.card:hover { border-color: var(--accent); transform: translateY(-3px); }
+    .card h3 {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0 0 8px;
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+    a.card h3::after { content: "↗"; color: var(--accent); transition: transform .2s; }
+    a.card:hover h3::after { transform: translate(3px, -3px); }
+    .card p { margin: 0; color: var(--muted); font-size: 16px; }
+
+    /* ---- Contact links ---- */
+    .links { margin: 0; padding: 0; list-style: none; }
+    .links a {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--soft-line);
+      font-size: clamp(22px, 3vw, 32px);
+      font-weight: 700;
+      text-decoration: none;
+      transition: color .2s, padding .2s;
+    }
+    .links li:first-child a { padding-top: 0; }
+    .links a::after { content: "→"; color: var(--accent); }
+    .links a:hover { color: var(--accent); padding-left: 8px; }
+    .links small { font-size: 14px; font-weight: 500; color: var(--muted); margin-right: auto; padding-left: 16px; }
+
+    /* ---- Footer ---- */
+    footer {
+      display: flex;
+      justify-content: space-between;
+      padding: 28px 0 40px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    footer a { text-decoration: none; }
+    footer a:hover { color: var(--accent); }
+
+    /* ---- Phone ---- */
+    @media (max-width: 720px) {
+      .top { font-size: 12px; gap: 12px; }
+      .top nav { gap: 14px; }
+      .hero { padding-top: 32px; }
+      section { grid-template-columns: 1fr; gap: 16px; padding: 36px 0; }
+      .about p { font-size: 20px; }
+    }
+  </style>
 </head>
 <body>
-  <div id="app" aria-busy="true">
-    <div class="boot">
-      <div class="boot-spinner" aria-hidden="true"></div>
-      <span class="sr-only">Loading portfolio…</span>
+  <div class="wrap">
+
+    <header class="top">
+      <span><span class="dot"></span>Portfolio</span>
+      <nav>
+        <a href="#about">About</a>
+        <a href="#projects">Projects</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </header>
+
+    <!-- ===== Your name and one short line =====
+         Write your short line between <p class="tagline"> and </p>
+         Example: <p class="tagline">Developer from Tashkent.</p>
+    -->
+    <div class="hero">
+      <h1>Shadour<span>.</span></h1>
+      <p class="tagline"></p>
     </div>
+
+    <!-- ===== About =====
+         Write about yourself between <p> and </p>. Add more <p>...</p> for more paragraphs.
+    -->
+    <section class="about" id="about">
+      <h2><span class="num">01</span>About</h2>
+      <div>
+        <p></p>
+      </div>
+    </section>
+
+    <!-- ===== Projects =====
+         Add one block per project. With a link:
+           <li><a class="card" href="https://..."><h3>Name</h3><p>What it is.</p></a></li>
+         Without a link:
+           <li><div class="card"><h3>Name</h3><p>What it is.</p></div></li>
+    -->
+    <section id="projects">
+      <h2><span class="num">02</span>Projects</h2>
+      <ul class="cards">
+      </ul>
+    </section>
+
+    <!-- ===== Contact =====
+         Add one line per contact, for example:
+           <li><a href="mailto:you@mail.com">Email <small>you@mail.com</small></a></li>
+           <li><a href="https://github.com/Shadour">GitHub <small>@Shadour</small></a></li>
+           <li><a href="https://t.me/yourname">Telegram <small>@yourname</small></a></li>
+    -->
+    <section id="contact">
+      <h2><span class="num">03</span>Contact</h2>
+      <ul class="links">
+      </ul>
+    </section>
+
+    <footer>
+      <span>© 2026 Shadour</span>
+      <a href="#">Back to top ↑</a>
+    </footer>
+
   </div>
-
-  <dialog id="project-modal" class="sheet-dialog" aria-labelledby="modal-title"></dialog>
-
-  <noscript>
-    <div class="noscript">This portfolio needs JavaScript enabled to display its content.</div>
-  </noscript>
-
-  <script src="assets/js/common.js"></script>
-  <script src="assets/js/site.js"></script>
 </body>
 </html>
