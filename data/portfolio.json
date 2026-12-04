@@ -1,0 +1,247 @@
+{
+  "version": 1,
+  "meta": {
+    "siteTitle": "Shadour — Developer Portfolio",
+    "description": "Portfolio of Shadour: projects, skills, experience and contact details.",
+    "footerText": "Built with care. Hosted on GitHub Pages.",
+    "sample": true
+  },
+  "settings": {
+    "accent": "#6d4aff",
+    "defaultTheme": "dark",
+    "projectsPerPage": 6,
+    "showSkillLevels": true,
+    "formEndpoint": "",
+    "sections": [
+      { "id": "about", "label": "About", "title": "About me", "subtitle": "", "visible": true },
+      { "id": "projects", "label": "Projects", "title": "Selected work", "subtitle": "A few things I've designed and built recently.", "visible": true },
+      { "id": "skills", "label": "Skills", "title": "Skills & tools", "subtitle": "The technologies I use day to day.", "visible": true },
+      { "id": "experience", "label": "Experience", "title": "Experience & education", "subtitle": "", "visible": true },
+      { "id": "testimonials", "label": "Testimonials", "title": "Kind words", "subtitle": "What people I've worked with say.", "visible": false },
+      { "id": "contact", "label": "Contact", "title": "Let's build something together", "subtitle": "Have a project in mind or just want to say hi? My inbox is always open.", "visible": true }
+    ]
+  },
+  "profile": {
+    "name": "Shadour",
+    "role": "Software Developer",
+    "tagline": "I design and build fast, accessible web apps — from the first sketch to production.",
+    "bio": "I'm a developer who loves turning ideas into clean, useful products. I care about **performance**, **accessibility** and code that is a pleasure to maintain.\n\nWhen I'm not coding, I'm learning new tools, contributing to open source and sharing what I learn.\n\n- Building products end to end\n- Clean UI with attention to detail\n- Always learning",
+    "avatar": "",
+    "location": "Earth",
+    "email": "hello@example.com",
+    "resume": "",
+    "available": true,
+    "availabilityText": "Available for new projects",
+    "stats": [
+      { "value": "3+", "label": "Years of experience" },
+      { "value": "15+", "label": "Projects shipped" },
+      { "value": "10+", "label": "Technologies" }
+    ]
+  },
+  "socials": [
+    { "platform": "github", "label": "GitHub", "url": "https://github.com/Shadour" },
+    { "platform": "linkedin", "label": "LinkedIn", "url": "" },
+    { "platform": "telegram", "label": "Telegram", "url": "" },
+    { "platform": "email", "label": "Email", "url": "hello@example.com" }
+  ],
+  "projects": [
+    {
+      "id": "taskflow",
+      "title": "TaskFlow",
+      "summary": "A Kanban-style task manager for small teams, with real-time updates and drag-and-drop boards.",
+      "description": "TaskFlow helps small teams plan and track work without the bloat of enterprise tools.\n\n## Highlights\n- Real-time boards that sync across devices\n- Drag-and-drop cards, labels and due dates\n- Keyboard shortcuts for power users\n\n## What I did\nI designed the UI, built the frontend in **React** and wrote the **Node.js** API with a PostgreSQL database.",
+      "image": "",
+      "gallery": [],
+      "tags": ["React", "Node.js", "PostgreSQL", "WebSockets"],
+      "category": "Web App",
+      "role": "Full-stack developer",
+      "date": "2026-08",
+      "liveUrl": "",
+      "repoUrl": "",
+      "featured": true,
+      "visible": true,
+      "status": "completed"
+    },
+    {
+      "id": "portfolio-cms",
+      "title": "Portfolio CMS",
+      "summary": "This website: a static portfolio with a built-in admin panel that publishes to GitHub Pages.",
+      "description": "A zero-dependency portfolio that runs entirely on GitHub Pages.\n\n- All content lives in a single JSON file\n- A private admin panel to add, edit, hide and reorder projects\n- Publishes through the GitHub API, with live preview\n- Light and dark themes with a customizable accent color",
+      "image": "",
+      "gallery": [],
+      "tags": ["HTML", "CSS", "JavaScript", "GitHub API"],
+      "category": "Open Source",
+      "role": "Designer & developer",
+      "date": "2026-12",
+      "liveUrl": "https://shadour.github.io/",
+      "repoUrl": "https://github.com/Shadour/Shadour.github.io",
+      "featured": true,
+      "visible": true,
+      "status": "completed"
+    },
+    {
+      "id": "pulse-weather",
+      "title": "Pulse Weather",
+      "summary": "A clean weather dashboard with hourly charts, 7-day forecasts and saved locations.",
+      "description": "A weather app focused on clarity: the information you need at a glance, with beautiful charts for the details.\n\n- Hourly temperature and rain charts\n- Saved locations synced to local storage\n- Works offline as a PWA",
+      "image": "",
+      "gallery": [],
+      "tags": ["JavaScript", "Chart.js", "REST API", "PWA"],
+      "category": "Web App",
+      "role": "Solo project",
+      "date": "2026-03",
+      "liveUrl": "",
+      "repoUrl": "",
+      "featured": false,
+      "visible": true,
+      "status": "completed"
+    },
+    {
+      "id": "bazaar-store",
+      "title": "Bazaar Store",
+      "summary": "A fast e-commerce storefront with product search, cart and secure checkout.",
+      "description": "An online store template built for speed and conversion.\n\n- Server-rendered product pages for great SEO\n- Instant search and filters\n- Checkout with a payment provider",
+      "image": "",
+      "gallery": [],
+      "tags": ["Next.js", "TypeScript", "Tailwind CSS", "Stripe"],
+      "category": "E-commerce",
+      "role": "Frontend developer",
+      "date": "2025-11",
+      "liveUrl": "",
+      "repoUrl": "",
+      "featured": false,
+      "visible": true,
+      "status": "completed"
+    },
+    {
+      "id": "habit-garden",
+      "title": "Habit Garden",
+      "summary": "A playful mobile habit tracker where every streak grows your virtual garden.",
+      "description": "Habit Garden turns building habits into a game: keep your streaks and watch your garden bloom.\n\nCurrently in development — reminders and widgets are next on the roadmap.",
+      "image": "",
+      "gallery": [],
+      "tags": ["React Native", "Expo", "SQLite"],
+      "category": "Mobile",
+      "role": "Solo project",
+      "date": "2026-10",
+      "liveUrl": "",
+      "repoUrl": "",
+      "featured": false,
+      "visible": true,
+      "status": "in-progress"
+    },
+    {
+      "id": "insight-analytics",
+      "title": "Insight Analytics",
+      "summary": "A self-hosted analytics dashboard that respects visitor privacy — no cookies required.",
+      "description": "Lightweight website analytics without tracking cookies.\n\n- Python **FastAPI** backend\n- Interactive charts with D3.js\n- One-line script to add to any site",
+      "image": "",
+      "gallery": [],
+      "tags": ["Python", "FastAPI", "D3.js", "Docker"],
+      "category": "Data",
+      "role": "Backend developer",
+      "date": "2025-06",
+      "liveUrl": "",
+      "repoUrl": "",
+      "featured": false,
+      "visible": true,
+      "status": "completed"
+    },
+    {
+      "id": "old-blog-theme",
+      "title": "Old Blog Theme",
+      "summary": "An early project, kept here but hidden from the public site.",
+      "description": "Hidden projects stay in your data but are not shown on the site. Toggle the eye icon in the admin panel to show it again.",
+      "image": "",
+      "gallery": [],
+      "tags": ["HTML", "CSS"],
+      "category": "Web App",
+      "role": "",
+      "date": "2023-02",
+      "liveUrl": "",
+      "repoUrl": "",
+      "featured": false,
+      "visible": false,
+      "status": "archived"
+    }
+  ],
+  "skills": [
+    {
+      "category": "Frontend",
+      "items": [
+        { "name": "HTML & CSS", "level": 95 },
+        { "name": "JavaScript", "level": 90 },
+        { "name": "TypeScript", "level": 80 },
+        { "name": "React", "level": 85 },
+        { "name": "Tailwind CSS", "level": 80 }
+      ]
+    },
+    {
+      "category": "Backend",
+      "items": [
+        { "name": "Node.js", "level": 80 },
+        { "name": "Python", "level": 75 },
+        { "name": "PostgreSQL", "level": 70 },
+        { "name": "REST APIs", "level": 85 }
+      ]
+    },
+    {
+      "category": "Tools",
+      "items": [
+        { "name": "Git & GitHub", "level": 0 },
+        { "name": "Docker", "level": 0 },
+        { "name": "Figma", "level": 0 },
+        { "name": "Linux", "level": 0 },
+        { "name": "VS Code", "level": 0 },
+        { "name": "CI/CD", "level": 0 }
+      ]
+    }
+  ],
+  "experience": [
+    {
+      "type": "work",
+      "title": "Freelance Software Developer",
+      "org": "Self-employed",
+      "orgUrl": "",
+      "location": "Remote",
+      "start": "2024-01",
+      "end": "",
+      "current": true,
+      "description": "Designing and building websites and web apps for clients.\n\n- Delivered 10+ projects end to end\n- Set up CI/CD and hosting for every client",
+      "visible": true
+    },
+    {
+      "type": "work",
+      "title": "Frontend Developer",
+      "org": "Digital agency",
+      "orgUrl": "",
+      "location": "",
+      "start": "2022-03",
+      "end": "2023-12",
+      "current": false,
+      "description": "Built responsive marketing sites and dashboards with React. Improved page load times by 40%.",
+      "visible": true
+    },
+    {
+      "type": "education",
+      "title": "B.Sc. in Computer Science",
+      "org": "University",
+      "orgUrl": "",
+      "location": "",
+      "start": "2018-09",
+      "end": "2022-06",
+      "current": false,
+      "description": "",
+      "visible": true
+    }
+  ],
+  "testimonials": [
+    {
+      "quote": "Replace this with a real quote from a client or colleague. This section is hidden until you turn it on in Appearance → Sections.",
+      "name": "Their name",
+      "role": "Their role, Company",
+      "avatar": "",
+      "visible": true
+    }
+  ]
+}
